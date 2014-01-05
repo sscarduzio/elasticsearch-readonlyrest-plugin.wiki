@@ -11,8 +11,10 @@ Making Elasticsearch REST API "read only" for the world, granting full access on
       maxBodyLength: 0
 
 ```
-> If a request matches no rule, the request is blocked (forbidden) by the system.
-> 
+##### Keep in mind
+1. If a request matches no rule, the request is blocked (forbidden) by the system.
+2. For debug purposes, you can omit ```forbid_response_body``` conf parameter, so the name of the violated rule will appear on the HTTP response.
+
 Access control rules are specified as a YAML list in ```elasticsearch.yml``` under ```readonlyrest.access_control_rules``` YAML prefix.
 
 ```
