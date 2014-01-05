@@ -1,5 +1,4 @@
 #### For the impatient
-If the request matches no rule, the request is blocked (forbidden).
 Making Elasticsearch REST API "read only" for the world, granting full access only to requests originating from localhost.
 ```
     - name: Full access to localhost
@@ -12,7 +11,8 @@ Making Elasticsearch REST API "read only" for the world, granting full access on
       maxBodyLength: 0
 
 ```
-
+> If a request matches no rule, the request is blocked (forbidden) by the system.
+> 
 Access control rules are specified as a YAML list in ```elasticsearch.yml``` under ```readonlyrest.access_control_rules``` YAML prefix.
 
 ```
@@ -23,7 +23,7 @@ readonlyrest:
         # HERE LIVE THE RULES!
 ```
 
-#####Generic layout of an access control rule
+##### Generic layout of an access control rule
 ```
 - name: <descriptive name of this rule, useful for debugging>
   type: <allow|forbid>
@@ -34,30 +34,27 @@ readonlyrest:
 ```
 The simplest access control rule requires a name, a type and **at least one of the optional parameters**.
 
-#### Configuration Example 
-This is an example of how **readonlyrest** plugin full configuration would look like after the proposed change.
+#### Full plugin configuration example 
+This example can be pasted at the end of the default ES configuration file ```elasticsearch.yml```.
+
 ```
 readonlyrest:
     # (De)activate plugin
     enable: true
 
     # HTTP response body in case of forbidden request. 
-    # If this is null or omitted, the name of the first violated access control rule is returned (useful for debugging!)
-    forbid_response_body: <h1>Forbidden</h1>
+    forbid_response_body: Request Forbidden, sorry.
     
     # Default policy is to forbid everything, let's define a whitelist
     access_control_rules:
-        # from these hosts, accept any method, any URI, any HTTP body
     - name: full access to internal servers
       type: allow 
       hosts: [127.0.0.1, 10.0.0.20, 10.0.2.112]
 
-    # From any other hosts, check first they are not accessing private indexes 
     - name: forbid access to private index from external hosts
       type: forbid
       uri_re: .*reservedIdx.*
     
-    # From external hosts, accept only GET and OPTION methods only if the HTTP requqest body is empty
     - name: restricted access to all other hosts
       type: allow
       methods: [OPTIONS,GET]
