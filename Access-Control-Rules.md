@@ -1,4 +1,4 @@
-#### For the impatient
+#### For the impatient: how to make ES "read only"
 Making Elasticsearch REST API "read only" for the world, granting full access only to requests originating from localhost.
 ```
     - name: Full access to localhost
@@ -11,6 +11,8 @@ Making Elasticsearch REST API "read only" for the world, granting full access on
       maxBodyLength: 0
 
 ```
+Of course the first rule whitelisting localhost is optional.
+
 ##### Keep in mind
 1. If a request matches no rule, the request is blocked (forbidden) by the system.
 2. For debug purposes, you can omit ```forbid_response_body``` conf parameter, so the name of the violated rule will appear on the HTTP response.
