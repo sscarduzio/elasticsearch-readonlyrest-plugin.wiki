@@ -24,4 +24,4 @@ readonlyrest:
 1. This is a **whitelist**: if a request matches no rule, it's rejected.
 2. For debug purposes, you can omit ```response_if_req_forbidden``` conf parameter, so the name of the violated rule will appear on the HTTP response.
 
-**For finer control**: see also [the full list of supported rules](List-of-supported-rules-in-ACL-blocks)
+**For finer control**: see also [the full list of supported rules](Supported-Rules)
