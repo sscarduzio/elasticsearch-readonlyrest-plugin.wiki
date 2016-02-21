@@ -1,6 +1,6 @@
 # List of supported rules in ACL blocks
 
-| rule_name : example_argument ______________________________________                | Description  _________________________________________________________________________ |
+| rule_name : example_argument ______________________________________                | Description  |
 | --------------------------------- | ---         |
 | **type**: allow | **mandatory rule!** If all the following rules match the request, then `allow` or `forbid` it|
 | **hosts**: [localhost, 10.0.0.0/24] | a list of origin IP addresses or subnets|
