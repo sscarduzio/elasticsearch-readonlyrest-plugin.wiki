@@ -1,5 +1,7 @@
 # List of supported rules in ACL blocks
 
+The evaluation stops at the first block (block = sets of rules) where all the rules match. The blocks are evaluated in the order they appear in the configuration file.
+
 | rule_name : example_argument ______________________________________                | Description  |
 | --------------------------------- | ---         |
 | **type**: allow | **mandatory rule!** If all the following rules match the request, then `allow` or `forbid` it|
