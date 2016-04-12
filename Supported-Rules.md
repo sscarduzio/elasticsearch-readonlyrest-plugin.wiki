@@ -16,3 +16,37 @@ The evaluation stops at the first block (block = sets of rules) where all the ru
 | **kibana_access**: ro | Match if the request comes from Kibana and does not change the content. If configured as "rw" will allow kibana action that change the dashboard and the content. If configured as "ro+" will allow kibana actions that only change the `.kibana` index and read the rest the indices. |
 | **kibana_index**: .kibana-123 | Optional modifier to let kibana_access work even when you have a custom configuration of "kibana.index" property in kibana.yml|
 | **actions**: [cluster:*] | Match if the request action matches the exact words or wildcard patterns|
+
+## Actions and APIs 
+There is no explicit list of what actions are required for different operations in ElasticSearch.
+Below there is a list with some known values and the corresponding API operations.
+
+| Action String | Operations |
+| ------------- | ---------- |
+| `cluster:admin/repository/get` | [cat API repositories](https://www.elastic.co/guide/en/elasticsearch/reference/current/cat-repositories.html) |
+| `cluster:monitor/health` | [cat API health](https://www.elastic.co/guide/en/elasticsearch/reference/current/cat-health.html) |
+| `cluster:monitor/state` | <ul><li> [cat API node](https://www.elastic.co/guide/en/elasticsearch/reference/current/cat-node.html) </li><li> [cat API nodeattrs](https://www.elastic.co/guide/en/elasticsearch/reference/current/cat-nodeattrs.html) </li><li> [cat API indices](https://www.elastic.co/guide/en/elasticsearch/reference/current/cat-indices.html) </li><li> [cat API allocation](https://www.elastic.co/guide/en/elasticsearch/reference/current/cat-allocation.html)  </li><li> [cat API master](https://www.elastic.co/guide/en/elasticsearch/reference/current/cat-master.html) </li></ul>|
+| `cluster:monitor/nodes/stats` | [cat API fielddata](https://www.elastic.co/guide/en/elasticsearch/reference/current/cat-fielddata.html) |
+| `cluster:monitor/task` |[cat API pending tasks](https://www.elastic.co/guide/en/elasticsearch/reference/current/cat-pending-tasks.html)  |
+| `indices:admin/create` | [Indices API create](https://www.elastic.co/guide/en/elasticsearch/reference/current/indices-create-index.html) |
+| `indices:admin/exists` | [Indices API exists](https://www.elastic.co/guide/en/elasticsearch/reference/current/indices-exists.html) |
+| `indices:admin/open` | [Indices API open](https://www.elastic.co/guide/en/elasticsearch/reference/current/indices-open-close.html) |
+| `indices:admin/close` | [Indices API close](https://www.elastic.co/guide/en/elasticsearch/reference/current/indices-open-close.html) |
+| `indices:admin/delete` | [Indices API exists](https://www.elastic.co/guide/en/elasticsearch/reference/current/indices-delete-index.html) |
+| `indices:admin/aliases/get` | [cat API aliases](https://www.elastic.co/guide/en/elasticsearch/reference/current/cat-alias.html) |
+| `indices:admin/mappings/get` | [Indices API get mapping ](https://www.elastic.co/guide/en/elasticsearch/reference/current/indices-get-mapping.html) |
+| `indices:admin/mapping/put` | [Indices API put mapping](https://www.elastic.co/guide/en/elasticsearch/reference/current/indices-put-mapping.html) |
+| `indices:admin/types/exists` | [Indices API types exists](https://www.elastic.co/guide/en/elasticsearch/reference/current/indices-types-exists.html) |
+| `indices:admin/validate/query` | [Search API validate query](https://www.elastic.co/guide/en/elasticsearch/reference/current/search-validate.html) |
+| `indices:data/read/search` | <ul><li> [cat API count](https://www.elastic.co/guide/en/elasticsearch/reference/current/cat-node.html) </li><li> [Search API search](https://www.elastic.co/guide/en/elasticsearch/reference/current/search-search.html) </li></ul> |
+| `indices:data/read/get` | <ul><li> [Indices API analyze](https://www.elastic.co/guide/en/elasticsearch/reference/current/indices-analyze.html) </li><li> [Document API get](https://www.elastic.co/guide/en/elasticsearch/reference/current/docs-get.html)</li></ul> |
+| `indices:data/read/suggest` | [Search API suggest](https://www.elastic.co/guide/en/elasticsearch/reference/current/search-suggesters.html) |
+| `indices:data/read/explain` | [Search API explain](https://www.elastic.co/guide/en/elasticsearch/reference/current/search-explain.html) |
+| `indices:data/read/field_stats` | [Search API field stats](https://www.elastic.co/guide/en/elasticsearch/reference/current/search-field-stats.html) |
+| `indices:data/write/index` | [Documents API index](https://www.elastic.co/guide/en/elasticsearch/reference/current/docs-index_.html) (`op_type=create` also uses this action) |
+| `indices:data/write/bulk` | Bulk operations |
+| `indices:data/write/bulk[s]` | [Documents API bulk](https://www.elastic.co/guide/en/elasticsearch/reference/current/docs-bulk.html) |
+| `indices:monitor/stats` | [Indices API indices stats](https://www.elastic.co/guide/en/elasticsearch/reference/current/indices-stats.html) |
+| `indices:monitor/recovery` | [cat API recovery](https://www.elastic.co/guide/en/elasticsearch/reference/current/cat-recovery.html) |
+
+If in doubt, set ReadOnlyRest debug level to INFO and include an `"actions":` entrance in every rule. This will show the action received.
