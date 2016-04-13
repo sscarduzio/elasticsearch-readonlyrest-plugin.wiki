@@ -32,7 +32,7 @@ Below there is a list with some known values and the corresponding API operation
 | `indices:admin/exists` | [Indices API exists](https://www.elastic.co/guide/en/elasticsearch/reference/current/indices-exists.html) |
 | `indices:admin/open` | [Indices API open](https://www.elastic.co/guide/en/elasticsearch/reference/current/indices-open-close.html) |
 | `indices:admin/close` | [Indices API close](https://www.elastic.co/guide/en/elasticsearch/reference/current/indices-open-close.html) |
-| `indices:admin/delete` | [Indices API exists](https://www.elastic.co/guide/en/elasticsearch/reference/current/indices-delete-index.html) |
+| `indices:admin/delete` | [Indices API delete](https://www.elastic.co/guide/en/elasticsearch/reference/current/indices-delete-index.html) |
 | `indices:admin/aliases/get` | [cat API aliases](https://www.elastic.co/guide/en/elasticsearch/reference/current/cat-alias.html) |
 | `indices:admin/mappings/get` | [Indices API get mapping ](https://www.elastic.co/guide/en/elasticsearch/reference/current/indices-get-mapping.html) |
 | `indices:admin/mapping/put` | [Indices API put mapping](https://www.elastic.co/guide/en/elasticsearch/reference/current/indices-put-mapping.html) |
