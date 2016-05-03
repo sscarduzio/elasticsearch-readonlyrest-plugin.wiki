@@ -12,7 +12,7 @@ The evaluation stops at the first block (block = sets of rules) where all the ru
 | **uri_re**: ^/secret-index/.* |A regular expression to match the request URI.  *Hint: superseded by* **indices**! |
 | **maxBodyLength**: 0 | limit HTTP request body length. |
 | **auth_key**: sales:p455wd | [HTTP Basic Auth](https://en.wikipedia.org/wiki/Basic_access_authentication). Configure this value *in clear text*. Clients will need to provide the header e.g. ```Authorization: Basic c2FsZXM6cDQ1NXdk``` where "c2FsZXM6cDQ1NXdk" is base64 for "sales:p455wd". |
-| **indices**: [sales, logstash-*] | Match if the request touches indices whose name is "sales", starts with "public" or a combination of both|
+| **indices**: [sales, logstash-*] | Match if the request touches indices whose name is "sales", starts with "public" or a combination of both. See also a note on `<no-index>` below.|
 | **kibana_access**: ro | Match if the request comes from Kibana and does not change the content. If configured as "rw" will allow kibana action that change the dashboard and the content. If configured as "ro+" will allow kibana actions that only change the `.kibana` index and read the rest the indices. |
 | **kibana_index**: .kibana-123 | Optional modifier to let kibana_access work even when you have a custom configuration of "kibana.index" property in kibana.yml|
 | **actions**: [cluster:*] | Match if the request action matches the exact words or wildcard patterns. [SEE TABLE BELOW](#actions-and-apis) for a list of known actions|
@@ -50,3 +50,8 @@ Below there is a list with some known values and the corresponding API operation
 | `indices:monitor/recovery` | [cat API recovery](https://www.elastic.co/guide/en/elasticsearch/reference/current/cat-recovery.html) |
 
 If in doubt, set ReadOnlyRest debug level to INFO and include an `"actions":` entrance in every rule. This will show the action received.
+
+## A note on `<no-index>`
+`indices` rule name can accept a special value `<no-index>`, which matches the case when no index has been detected in the request context. This is quite usual when clients request for generic cluster state related actions, for which the notion of indices-context simply does not apply.
+
+Although from the usability stand point, this is quite puzzling, author believes that the situation in which a system implicitly whitelists some stuff is not exactly the path of least surprise. Especially when one is defining ACLs for security.
