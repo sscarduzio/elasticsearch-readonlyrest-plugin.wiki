@@ -49,9 +49,11 @@ Below there is a list with some known values and the corresponding API operation
 | `indices:monitor/stats` | [Indices API indices stats](https://www.elastic.co/guide/en/elasticsearch/reference/current/indices-stats.html) |
 | `indices:monitor/recovery` | [cat API recovery](https://www.elastic.co/guide/en/elasticsearch/reference/current/cat-recovery.html) |
 
-If in doubt, set ReadOnlyRest debug level to INFO and include an `"actions":` entrance in every rule. This will show the action received.
-
 ## A note on `<no-index>`
 `indices` rule name can accept a special value `<no-index>`, which matches the case when no index has been detected in the request context. This is quite usual when clients request for generic cluster state related actions, for which the notion of indices-context simply does not apply.
 
 Although from the usability stand point, this is quite puzzling, author believes that the situation in which a system implicitly whitelists some stuff is not exactly the path of least surprise. Especially when one is defining ACLs for security.
+
+## Troubleshooting
+If in doubt on why some requests get forbidden, set ElasticSearch debug level to DEBUG and grep the logs for `action:`. This will show you the whole request context (including the action and indices fields) of blocked request.
+
