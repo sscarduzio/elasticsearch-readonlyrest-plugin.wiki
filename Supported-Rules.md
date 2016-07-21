@@ -57,3 +57,55 @@ Although from the usability stand point, this is quite puzzling, author believes
 ## Troubleshooting
 If in doubt on why some requests get forbidden, set ElasticSearch debug level to DEBUG and grep the logs for `action:`. This will show you the whole request context (including the action and indices fields) of blocked request.
 
+## Dedicated and logging file rotation
+It is possible to tweak your logging.yml elasticsearch file to separate access and activity recorded by ReadonlyRest-plugin from the ES main log file. It can be useful for audit purpose, letting ES log as INFO.
+
+here logging.yml modification
+
+> Just complete logging.yml section by adding dedicated lines for readonlyrest
+
+```
+logger:
+ #Plugin readonly rest logging to dedicated file
+  plugin.readonlyrest.acl.blocks.rules.impl: DEBUG, access_log_file
+  plugin.readonlyrest.acl: DEBUG, access_log_file
+```
+```
+additivity:
+ #Plugin readonly rest exclusion from ES main log file
+  plugin.readonlyrest.acl.blocks.rules.impl: false
+  plugin.readonlyrest.acl: false
+```
+
+```
+appender:
+ #Plugin readonly rest logging file definition
+  access_log_file:
+    type: dailyRollingFile
+    file: ${path.logs}/${cluster.name}_access.log
+    datePattern: "'.'yyyy-MM-dd"
+    layout:
+      type: pattern
+      conversionPattern: "[%d{ISO8601}][%-5p][%-25c] %m%n"
+```
+
+you will get a file dedicated for readonlyrest logs in debug mode, named clustername_access.log, rotating every day, filled with : 
+
+loading rules
+`[2016-07-20 08:41:44,189][INFO ][plugin.readonlyrest.acl  ] ADDING readonlyrest Rules Block :: { name: 'standard_users', policy: ALLOW}`
+
+a request which does not match rule standard_users
+`[2016-07-20 08:42:50,850][DEBUG][plugin.readonlyrest.acl  ] Discovered indices: `
+`[2016-07-20 08:43:17,805][DEBUG][plugin.readonlyrest.acl  ] [standard_users] the request matches no rules in this block: { action: indices:monitor/stats, OA:127.0.0.1, indices:[], M:GET, P:/_stats/docs,store, C:, Headers:[]}`
+
+the request has been blocked
+`[2016-07-20 08:43:17,805][INFO ][plugin.readonlyrest.acl  ] no block has matched, forbidding by default: { action: indices:monitor/stats, OA:127.0.0.1, indices:[], M:GET, P:/_stats/docs,store, C:, Headers:[]}`
+
+a success access
+`[2016-07-20 12:19:11,418][DEBUG][plugin.readonlyrest.acl  ] matched readonlyrest Rules Block :: { name: 'standard_users', policy: ALLOW}`
+`[2016-07-20 12:18:01,776][DEBUG][plugin.readonlyrest.acl  ] Block standard_users has matched: standard_users match: true}`
+
+the logon user
+`[2016-07-20 08:43:17,805][DEBUG][plugin.readonlyrest.acl.blocks.rules.impl] Login as: Fredo rc: { action: indices:monitor/stats, OA:127.0.0.1, indices:[], M:GET, P:/_stats/docs,store, C:, Headers:[]}`
+
+
