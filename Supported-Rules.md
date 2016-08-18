@@ -12,7 +12,7 @@ The evaluation stops at the first block (block = sets of rules) where all the ru
 | **uri_re**: ^/secret-index/.* |A regular expression to match the request URI.  *Hint: superseded by* **indices**! |
 | **maxBodyLength**: 0 | limit HTTP request body length. |
 | **auth_key**: sales:p455wd | [HTTP Basic Auth](https://en.wikipedia.org/wiki/Basic_access_authentication). Configure this value *in clear text*. Clients will need to provide the header e.g. ```Authorization: Basic c2FsZXM6cDQ1NXdk``` where "c2FsZXM6cDQ1NXdk" is base64 for "sales:p455wd". |
-| **indices**: [sales, logstash-*] | Match if the request touches indices whose name is "sales", starts with "logstash-" or a combination of both. See also the [note](#a-note-on-no-index) on `<no-index>` below.|
+| **indices**: [sales, logstash-*] | Match if the request touches indices whose name is "sales", starts with "logstash-" or a combination of both, including unspecified indices. See the [note](#a-note-on-white-listing-strictness) on white listing strictness and also the [note](#a-note-on-no-index) on `<no-index>`.|
 | **kibana_access**: ro | Match if the request comes from Kibana and does not change the content. If configured as "rw" will allow kibana action that change the dashboard and the content. If configured as "ro+" will allow kibana actions that only change the `.kibana` index and read the rest the indices. |
 | **kibana_index**: .kibana-123 | Optional modifier to let kibana_access work even when you have a custom configuration of "kibana.index" property in kibana.yml|
 | **actions**: [cluster:*] | Match if the request action matches the exact words or wildcard patterns. [SEE TABLE BELOW](#actions-and-apis) for a list of known actions|
@@ -48,6 +48,44 @@ Below there is a list with some known values and the corresponding API operation
 | `indices:data/write/bulk[s]` | [Documents API bulk](https://www.elastic.co/guide/en/elasticsearch/reference/current/docs-bulk.html) |
 | `indices:monitor/stats` | [Indices API indices stats](https://www.elastic.co/guide/en/elasticsearch/reference/current/indices-stats.html) |
 | `indices:monitor/recovery` | [cat API recovery](https://www.elastic.co/guide/en/elasticsearch/reference/current/cat-recovery.html) |
+
+## A note on white listing strictness
+The `indices` rule returns true on the first index matching within the comma separated list of indices. This can be viewed as overly permissive if the indices list is intended to be exclusive (that is, the given indices should be read only and only them). See the acl example below:
+
+<pre>
+readonlyrest:
+    enable: true
+    response_if_req_forbidden: Nope, you are forbidden from doing that.
+    access_control_rules:
+    - name: Read only for public indices
+      type: allow
+      actions: ["indices:data/read/*"]
+      indices: ["test_public"]
+</pre>
+
+<pre>http://***:9200/test_private,test_public/_search?q=data</pre> allows access to test_private which may not be the users intention since only test_public is listed.
+
+However, as a workaround, you may be explicitly restrictive with the following additional rule
+<pre>
+readonlyrest:
+    enable: true
+    response_if_req_forbidden: Nope, you are forbidden from doing that.
+    access_control_rules:
+    - name: Explicitly block access to any combination to private indices
+      type: forbid
+      actions: ["indices:data/read/*"]
+      indices: ["*private*"]
+
+    - name: Read only for public indices
+      type: allow
+      actions: ["indices:data/read/*"]
+      indices: ["test_public"]
+</pre>
+
+In this case
+<pre>http://***:9200/test_private,test_public/_search?q=data</pre> fails 
+but
+<pre>http://***:9200/test_public/_search?q=data</pre> succeeds.
 
 ## A note on `<no-index>`
 `indices` rule name can accept a special value `<no-index>`, which matches the case when no index has been detected in the request context. This is quite usual when clients request for generic cluster state related actions, for which the notion of indices-context simply does not apply.
