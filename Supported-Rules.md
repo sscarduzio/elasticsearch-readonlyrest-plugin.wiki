@@ -5,7 +5,7 @@ The evaluation stops at the first matching block (block = sets of rules), that i
 ```yaml
  - name: block 1
    type: allow
-   methods: [GET]
+   methods: [GET, DELETE]
    hosts: [localhost]
 
  - name: block 2
@@ -16,7 +16,10 @@ Is equivalent to (pseudo code):
 
 ```javascript
 if (
-     (method == GET && host == localhost) ||  
+     // Block 1
+     ( (method == GET || method == DELETE) && host == localhost ) ||    
+     
+     // Block 2
      (method == POST) 
 )
 {
@@ -25,8 +28,9 @@ if (
 
 return forbid;
 ```
-All the rules exit statuses in a block are in logic AND.
-All the blocks exit statuses are in OR.
+* All the rules exit statuses in a block are in logic AND.
+* If the rule has an array of arguments, the exit status of the rule is computed as the logical OR of all the arguments (see  Block1, methods).
+* All the blocks exit statuses are in OR.
 
 The blocks are evaluated in the order they appear in the configuration file. So you should have the most specific rules in the beginning, and the most generic rules in the end.
 
