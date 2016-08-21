@@ -1,6 +1,37 @@
+## Rules and blocks
+The evaluation stops at the first matching block (block = sets of rules), that is, the first block where all the rules match. 
+
+### Example: evaluation of two blocks
+```yaml
+ - name: block 1
+   type: allow
+   methods: [GET]
+   hosts: [localhost]
+
+ - name: block 2
+   type: allow
+   method: [POST]
+```
+Is equivalent to (pseudo code):
+
+```javascript
+if (
+     (method == GET && host == localhost) ||  
+     (method == POST) 
+)
+{
+  return allow;
+}
+
+return forbid;
+```
+All the rules exit statuses in a block are in logic AND.
+All the blocks exit statuses are in OR.
+
+The blocks are evaluated in the order they appear in the configuration file. So you should have the most specific rules in the beginning, and the most generic rules in the end.
+
 # List of supported rules in ACL blocks
 
-The evaluation stops at the first block (block = sets of rules) where all the rules match. The blocks are evaluated in the order they appear in the configuration file.
 
 | rule_name : example_argument ______________________________________                | Description  |
 | --------------------------------- | ---         |
