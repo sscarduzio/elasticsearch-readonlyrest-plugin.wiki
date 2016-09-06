@@ -84,44 +84,6 @@ Below there is a list with some known values and the corresponding API operation
 | `indices:monitor/stats` | [Indices API indices stats](https://www.elastic.co/guide/en/elasticsearch/reference/current/indices-stats.html) |
 | `indices:monitor/recovery` | [cat API recovery](https://www.elastic.co/guide/en/elasticsearch/reference/current/cat-recovery.html) |
 
-## A note on white listing strictness
-The `indices` rule returns true on the first index matching within the comma separated list of indices. This can be viewed as overly permissive if the indices list is intended to be exclusive (that is, the given indices should be read only and only them). See the acl example below:
-
-<pre>
-readonlyrest:
-    enable: true
-    response_if_req_forbidden: Nope, you are forbidden from doing that.
-    access_control_rules:
-    - name: Read only for public indices
-      type: allow
-      actions: ["indices:data/read/*"]
-      indices: ["test_public"]
-</pre>
-
-<pre>http://***:9200/test_private,test_public/_search?q=data</pre> allows access to test_private which may not be the users intention since only test_public is listed.
-
-However, as a workaround, you may be explicitly restrictive with the following additional rule
-<pre>
-readonlyrest:
-    enable: true
-    response_if_req_forbidden: Nope, you are forbidden from doing that.
-    access_control_rules:
-    - name: Explicitly block access to any combination to private indices
-      type: forbid
-      actions: ["indices:data/read/*"]
-      indices: ["*private*"]
-
-    - name: Read only for public indices
-      type: allow
-      actions: ["indices:data/read/*"]
-      indices: ["test_public"]
-</pre>
-
-In this case
-<pre>http://***:9200/test_private,test_public/_search?q=data</pre> fails 
-but
-<pre>http://***:9200/test_public/_search?q=data</pre> succeeds.
-
 ## A note on `<no-index>`
 `indices` rule name can accept a special value `<no-index>`, which matches the case when no index has been detected in the request context. This is quite usual when clients request for generic cluster state related actions, for which the notion of indices-context simply does not apply.
 
