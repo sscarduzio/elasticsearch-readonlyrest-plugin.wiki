@@ -52,3 +52,8 @@ Notice the plugins/readonlyrest contains a copy of the descriptor properties and
 Now save this, call it with a name like `Whole ES` and you'll be able to press play and see ElasticSearch boot up in your IDE.
 
 ![ES booting up and running in IDE](http://i.imgur.com/A4DfsWZ.png)
+
+## Troubleshooting
+If you try to run `Whole ES` and you get `jar hell` related errors, refer to this issue: https://github.com/elastic/elasticsearch/issues/14348 The explanation will guide you through on how to remove `ant-javafx.jar` from the SDK classpath.
+
+Solving this SDK issue will also address the issue of when the IDE won't find some imports (but maven still can and builds correctly). At least for me it did.
