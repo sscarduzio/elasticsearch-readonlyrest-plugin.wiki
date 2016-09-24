@@ -37,7 +37,7 @@ The blocks are evaluated in the order they appear in the configuration file. So 
 # List of supported rules in ACL blocks
 
 
-| rule_name : example_argument ______________________________________                | Description  |
+| rule name : example argument                  | Description  |
 | --------------------------------- | ---         |
 | **type**: allow | **mandatory rule!** If all the following rules match the request, then `allow` or `forbid` it|
 | **hosts**: [localhost, 10.0.0.0/24] | a list of origin IP addresses or subnets|
@@ -47,6 +47,7 @@ The blocks are evaluated in the order they appear in the configuration file. So 
 | **uri_re**: ^/secret-index/.* |A regular expression to match the request URI.  *Hint: superseded by* **indices**! |
 | **maxBodyLength**: 0 | limit HTTP request body length. |
 | **auth_key**: sales:p455wd | [HTTP Basic Auth](https://en.wikipedia.org/wiki/Basic_access_authentication). Configure this value *in clear text*. Clients will need to provide the header e.g. ```Authorization: Basic c2FsZXM6cDQ1NXdk``` where "c2FsZXM6cDQ1NXdk" is base64 for "sales:p455wd". |
+| **auth_key_sha1**: 6ceffdb1598c8c12e1e908549ed013c9d23145a0 | [HTTP Basic Auth](https://en.wikipedia.org/wiki/Basic_access_authentication). Configure this value *hashed in sha1* (put the clea text `user:pass` string through some [web based hashing tool](http://www.sha1-online.com/). Clients will need to provide the usual Authorization header. |
 | **indices**: [sales, logstash-*] | Match if the request touches indices whose name is "sales", starts with "logstash-" or a combination of both, including unspecified indices. See the [note](#a-note-on-white-listing-strictness) on white listing strictness and also the [note](#a-note-on-no-index) on `<no-index>`.|
 | **kibana_access**: ro | Match if the request comes from Kibana and does not change the content. If configured as "rw" will allow kibana action that change the dashboard and the content. If configured as "ro+" will allow kibana actions that only change the `.kibana` index and read the rest the indices. |
 | **kibana_index**: .kibana-123 | Optional modifier to let kibana_access work even when you have a custom configuration of "kibana.index" property in kibana.yml|
