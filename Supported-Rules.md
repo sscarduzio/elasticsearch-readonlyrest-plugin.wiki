@@ -48,6 +48,7 @@ The blocks are evaluated in the order they appear in the configuration file. So 
 | **maxBodyLength**: 0 | limit HTTP request body length. |
 | **auth_key**: sales:p455wd | [HTTP Basic Auth](https://en.wikipedia.org/wiki/Basic_access_authentication). Configure this value *in clear text*. Clients will need to provide the header e.g. ```Authorization: Basic c2FsZXM6cDQ1NXdk``` where "c2FsZXM6cDQ1NXdk" is base64 for "sales:p455wd". |
 | **auth_key_sha1**: 6ceffdb1598c8c12e1e908549ed013c9d23145a0 | [HTTP Basic Auth](https://en.wikipedia.org/wiki/Basic_access_authentication). Configure this value *hashed in sha1* (put the clea text `user:pass` string through some [web based hashing tool](http://www.sha1-online.com/). Clients will need to provide the usual Authorization header. |
+| **groups**: ["group1", "group2"] | Limit access to members of specific user groups. See [User management](#user-management-with-group-based-access)|
 | **indices**: [sales, logstash-*] | Match if the request touches indices whose name is "sales", starts with "logstash-" or a combination of both, including unspecified indices. See the [note](#a-note-on-white-listing-strictness) on white listing strictness and also the [note](#a-note-on-no-index) on `<no-index>`.|
 | **kibana_access**: ro | Match if the request comes from Kibana and does not change the content. If configured as "rw" will allow kibana action that change the dashboard and the content. If configured as "ro+" will allow kibana actions that only change the `.kibana` index and read the rest the indices. |
 | **kibana_index**: .kibana-123 | Optional modifier to let kibana_access work even when you have a custom configuration of "kibana.index" property in kibana.yml|
@@ -89,6 +90,22 @@ Below there is a list with some known values and the corresponding API operation
 `indices` rule name can accept a special value `<no-index>`, which matches the case when no index has been detected in the request context. This is quite usual when clients request for generic cluster state related actions, for which the notion of indices-context simply does not apply.
 
 Although from the usability stand point, this is quite puzzling, author believes that the situation in which a system implicitly whitelists some stuff is not exactly the path of least surprise. Especially when one is defining ACLs for security.
+
+## User management with group-based access
+The `groups` rule accepts a list of group names. A request is allowed as long as its Basic Authentication header matches the `auth_key` (or `auth_key_sha1`) of a user and that user also happens to be a member of one of the groups defined in the rule.
+User management is done inside the Elasticsearch configuration file (e.g. right after the access rule configuration):
+
+```yaml
+    users:
+    
+    - username: alice
+      auth_key: alice:p455phrase
+      groups: ["group1"]
+      
+    - username: bob
+      auth_key: bob:s3cr37
+      groups: ["group2", "group3"]
+```
 
 ## Troubleshooting
 If in doubt on why some requests get forbidden, set ElasticSearch debug level to DEBUG and grep the logs for `action:`. This will show you the whole request context (including the action and indices fields) of blocked request.
