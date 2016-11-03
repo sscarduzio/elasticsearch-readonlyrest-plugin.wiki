@@ -119,9 +119,9 @@ here logging.yml modification
 
 ```
 logger:
- #Plugin readonly rest logging to dedicated file - Comments these lines to disable logging, or set to INFO to reduce flow
+ #Plugin readonly rest logging to dedicated file - Comments these lines to disable logging, or set to INFO to reduce flow - this configuration give you logon name and matched rules
   plugin.readonlyrest.acl.blocks.rules.impl: DEBUG, access_log_file
-  plugin.readonlyrest.acl: DEBUG, access_log_file
+  plugin.readonlyrest.acl: INFO, access_log_file
 ```
 ```
 additivity:
