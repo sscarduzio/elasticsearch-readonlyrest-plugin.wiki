@@ -1,1 +1,1 @@
-Welcome to the elasticsearch-readonlyrest-plugin wiki!
+This documentation is obsolete, refer to the official website: https://readonlyrest.com
