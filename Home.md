@@ -1,1 +1,1 @@
-This documentation is obsolete, refer to the official website: https://readonlyrest.com
+This documentation is obsolete, refer to the official website: https://readonlyrest.com/documentation
