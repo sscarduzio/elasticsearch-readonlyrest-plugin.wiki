@@ -1,1 +1,1 @@
-This documentation is obsolete, refer to the official website: https://readonlyrest.com/documentation
+This documentation is obsolete, refer to the official website: https://github.com/beshu-tech/readonlyrest-docs/blob/master/elasticsearch.md
