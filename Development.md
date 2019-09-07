@@ -14,17 +14,17 @@ Now click on the drop down menu on the left of the green play icon on the top ri
 ![Dropdown edit configurations](http://i.imgur.com/cmqNA7T.png)
 
 Click the plus icon on the left and create a new "Application". Now fill in all the fields as shown in the pic:
-![IntelliJ Idea Run Configuration](http://i.imgur.com/4NGuEX5.png)
+![IntelliJ Idea Run Configuration](https://i.imgur.com/csPfgkw.png)
 
 That is:
 
-- **Java Options** `-Djava.security.policy=/me/elasticsearch-readonlyrest-plugin/src/main/resources/plugin-security.policy -Djava.awt.headless=true -Des.insecure.allow.root=true  -Dfile.encoding=UTF-8 -Djna.nosys=true -Des.path.home=/me/elasticsearch-readonlyrest-plugin/src/test/eshome `
+- **VM Options** `-Djava.security.policy=/me/elasticsearch-readonlyrest-plugin/integration-tests/src/test/eshome/plugins/readonlyrest/plugin-security.policy -Djava.awt.headless=true -Des.insecure.allow.root=true -Dfile.encoding=UTF-8 -Djna.nosys=true -Des.path.home=/me/elasticsearch-readonlyrest-plugin/integration-tests/src/test/eshome -Dlog4j2.disable.jmx=true -Xms1g -Xmx1g -Djdk.io.permissionsUseCanonicalPath=true -Dio.netty.noUnsafe=true -Dio.netty.noKeySetOptimization=true -Dio.netty.recycler.maxCapacityPerThread=0 -Dlog4j.shutdownHookEnabled=false -Dlog4j.skipJansi=true -Des.path.conf=/me/elasticsearch-readonlyrest-plugin/integration-tests/src/test/eshome/config/ -Djava.security.manager -Djava.security.policy=/me/elasticsearch-readonlyrest-plugin/integration-tests/src/test/eshome/sec-all.policy`
 
 - **Main class** `org.elasticsearch.bootstrap.Elasticsearch`
 
-- **Program Arguments** `start`
+- **Use classpath of module** `readonlyrest.es[YY]x.main`
 
-The careful reader may already have noticed that the last Java option points to a special folder under `src/main/test/eshome`. This contains what ElasticSearch normally expects to see in the present working directory it's being run.
+The careful reader may already have noticed that some Java options points to a special folder under `integration-tests/src/test/eshome`. This contains what ElasticSearch normally expects to see in the present working directory it's being run.
 
 ```
 $ tree eshome
@@ -33,13 +33,18 @@ $ tree eshome
 │   └── no_delete
 ├── config
 │   ├── elasticsearch.yml
-│   ├── logging.yml
-│   └── scripts
+│   ├── log4j2.properties
+│   ├── readonlyrest.yml
+│   ├── scripts
+│   └── [...]
 ├── data
 ├── lib
 │   └── no_delete
 ├── logs
 ├── modules
+│   ├── transport-netty4
+│      ├── plugin-descriptor.properties
+│      └── plugin-security.policy
 └── plugins
     └── readonlyrest
         ├── plugin-descriptor.properties
@@ -54,6 +59,29 @@ Now save this, call it with a name like `Whole ES` and you'll be able to press p
 ![ES booting up and running in IDE](http://i.imgur.com/A4DfsWZ.png)
 
 ## Troubleshooting
+### #1 
 If you try to run `Whole ES` and you get `jar hell` related errors, refer to this issue: https://github.com/elastic/elasticsearch/issues/14348 The explanation will guide you through on how to remove `ant-javafx.jar` from the SDK classpath.
 
 Solving this SDK issue will also address the issue of when the IDE won't find some imports (but maven still can and builds correctly). At least for me it did.
+
+### #2
+If you experienced `java.lang.NoClassDefFoundError: org/elasticsearch/plugins/ExtendedPluginsClassLoader`, you should add proper plugin-classloader jar to your class path. In IntellijIdea you should do following steps:
+* figure out which ES module you are trying to run
+* check concrete ES version defined in `es[XY]x` module in `gradle.properties` file
+* go to File -> Project Structure -> Libraries
+* click `+` -> java
+* pick `integration-tests/src/test/eshome/lib/plugin-classloader-[ABC].jar` (the ABC version should be the same as defined in `gradle.properties` mentioned above)
+* select `readonlyrest.es[XY]x.main`
+* apply
+
+### #3
+If you experienced `org.elasticsearch.common.xcontent.XContentParseException: [-1:36] [node_meta_data] unknown field [node_version], parser not found` or similar, you shouold remove `integration-tests/src/test/eshome/data` folder and try again.
+
+### #4
+If you see:
+* `org.elasticsearch.bootstrap.StartupException: java.lang.IllegalArgumentException: Plugin [transport-netty4] was built for Elasticsearch version A.B.C but version X.Y.Z is running`
+* `org.elasticsearch.bootstrap.StartupException: java.lang.IllegalArgumentException: Plugin [readonlyrest] was built for Elasticsearch version A.B.C but version X.Y.Z is running`
+
+you should change following properties:
+* `version` and `elasticsearch.version` of `integration-tests/src/test/eshome/modules/transport-netty4/plugin-descriptor.properties` from A.B.C to X.Y.Z
+* `elasticsearch.version` of `integration-tests/src/test/eshome/plugins/readonlyrest/plugin-descriptor.properties` from A.B.C to X.Y.Z
