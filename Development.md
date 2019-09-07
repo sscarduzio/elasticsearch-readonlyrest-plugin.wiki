@@ -58,6 +58,20 @@ Now save this, call it with a name like `Whole ES` and you'll be able to press p
 
 ![ES booting up and running in IDE](http://i.imgur.com/A4DfsWZ.png)
 
+## Building plugin using Gradle for concrete ES version:
+* `./gradlew clean es70x:ror '-PesVersion=7.2.0'` 
+* ROR plugin binaries can found in `es70x/build/distributions/`
+
+## Running tests
+* unit tests: `./gradlew test ror`
+* integration tests for specific module (at the moment we have two modules with integration tests): 
+  * `./gradlew integration-tests:test '-PesModule=es70x'` 
+  * `./gradlew integration-tests-scala:test '-PesModule=es70x'`
+
+## Adding license headers to newly created files:
+* `./gradlew licenseFormatMain`
+* `./gradlew licenseFormatTest`
+
 ## Troubleshooting
 ### #1 
 If you try to run `Whole ES` and you get `jar hell` related errors, refer to this issue: https://github.com/elastic/elasticsearch/issues/14348 The explanation will guide you through on how to remove `ant-javafx.jar` from the SDK classpath.
