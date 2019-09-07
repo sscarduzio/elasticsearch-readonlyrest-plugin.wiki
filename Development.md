@@ -72,6 +72,9 @@ Now save this, call it with a name like `Whole ES` and you'll be able to press p
 * `./gradlew licenseFormatMain`
 * `./gradlew licenseFormatTest`
 
+## Testing with LDAP
+If you need to setup local LDAP you can use LDAPServer defined in our tests sources: `tech.beshu.ror.utils.ldap.LDAPServer`
+
 ## Troubleshooting
 ### #1 
 If you try to run `Whole ES` and you get `jar hell` related errors, refer to this issue: https://github.com/elastic/elasticsearch/issues/14348 The explanation will guide you through on how to remove `ant-javafx.jar` from the SDK classpath.
